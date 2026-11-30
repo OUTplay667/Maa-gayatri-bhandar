@@ -5,14 +5,14 @@
 </style></head><body>
 <header><h1 id="heading">My Shop Manager 2.0</h1><p>Smart barcode lookup • Billing cart • Weight calculator • UPI QR</p></header>
 <main>
-<section class="card"><h2>1. Scan or enter barcode</h2><div class="actions"><button onclick="startScanner()">Open camera scanner</button><button class="secondary" onclick="stopScanner()">Stop camera</button></div><video id="video" playsinline></video><label style="margin-top:12px">Barcode number</label><div class="row"><div class="field"><input id="barcode" placeholder="Scan or type barcode"></div><button onclick="lookupBarcode()">Find product</button></div><div id="lookupStatus" class="status muted">Scan a product. The website will search its product catalogue.</div><div class="productbox" id="foundBox"><b id="foundName"></b><div class="muted" id="foundMeta"></div><div class="row" style="margin-top:9px"><div class="field"><label>Set your shop price (₹)</label><input id="foundPrice" type="number" min="0" step="0.01" placeholder="Enter selling price"></div><div class="field" style="align-self:end"><button onclick="saveFoundProduct()">Save product</button></div></div></div><p class="hint">Product names are looked up using the Open Food Facts catalogue. Some barcodes—especially local or non-food products—may not be listed. Add an unknown item manually once and it will be remembered on this device.</p></section>
+<section class="card"><h2>1. Scan or enter barcode</h2><div class="actions"><button onclick="startScanner()">Open camera scanner</button><button class="secondary" onclick="stopScanner()">Stop camera</button></div><div id="reader" style="width:100%;max-width:520px;margin-top:12px;display:none"></div><label style="margin-top:12px">Barcode number</label><div class="row"><div class="field"><input id="barcode" placeholder="Scan or type barcode"></div><button onclick="lookupBarcode()">Find product</button></div><div id="lookupStatus" class="status muted">Scan a product. The website will search its product catalogue.</div><div class="productbox" id="foundBox"><b id="foundName"></b><div class="muted" id="foundMeta"></div><div class="row" style="margin-top:9px"><div class="field"><label>Set your shop price (₹)</label><input id="foundPrice" type="number" min="0" step="0.01" placeholder="Enter selling price"></div><div class="field" style="align-self:end"><button onclick="saveFoundProduct()">Save product</button></div></div></div><p class="hint">Camera scanning uses a compatibility scanner library for common EAN/UPC barcodes. Product names are looked up using the Open Food Facts catalogue. Some barcodes—especially local or non-food products—may not be listed. Add an unknown item manually once and it will be remembered on this device.</p></section>
 <section class="card"><h2>2. Sugar / weight calculator</h2><div class="row"><div class="field"><label>Price for 1 kg (₹)</label><input id="kgPrice" type="number" min="0" step="0.01" placeholder="e.g. 50"></div><div class="field"><label>Weight (grams)</label><input id="grams" type="number" min="0" value="750"></div></div><div class="result" id="weightResult">₹0.00</div><div class="hint">Price per kg × grams ÷ 1000</div></section>
 <section class="card wide"><h2>3. Current bill</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div><div id="cartEmpty" class="muted" style="padding:12px;text-align:center">No items in the bill yet. Scan or add a product.</div><div class="total" id="billTotal">Total: ₹0.00</div><div class="actions"><button onclick="makePaymentQR()">Generate bill payment QR</button><button class="secondary" onclick="clearCart()">New bill / Clear</button></div><div id="qr"></div><div id="qrStatus" class="hint"></div><div class="notice">The QR creates a UPI payment request only. It cannot confirm payment. Check your UPI app or bank before completing the sale.</div></section>
 <section class="card"><h2>4. Add product manually</h2><label>Product name</label><input id="manualName" placeholder="e.g. Local rice packet"><div class="row" style="margin-top:10px"><div class="field"><label>Barcode (optional)</label><input id="manualBarcode" placeholder="Barcode number"></div><div class="field"><label>Price (₹)</label><input id="manualPrice" type="number" min="0" step="0.01" placeholder="e.g. 45"></div></div><div class="actions"><button onclick="addManual()">Save product</button></div></section>
 <section class="card"><h2>5. UPI shop details</h2><label>Shop name</label><input id="shopName" placeholder="My Shop"><label style="margin-top:9px">UPI ID</label><input id="upiId" placeholder="yourname@upi"><div class="actions"><button class="secondary" onclick="saveSettings()">Save details</button></div><div class="hint">Your UPI ID and shop name are stored only in this browser on this device.</div></section>
 <section class="card wide"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">6. Saved product price list</h2><button class="secondary" onclick="downloadCSV()">Download CSV</button></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Barcode</th><th>Price</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div><div id="productEmpty" class="muted" style="padding:12px;text-align:center">No saved products yet.</div></section>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
 const $=id=>document.getElementById(id);let products=JSON.parse(localStorage.getItem('sm_products')||'[]'),cart=[],stream=null,detector=null,scanning=false,lastCode='';
 function cash(n){return '₹'+Number(n||0).toFixed(2)}function persist(){localStorage.setItem('sm_products',JSON.stringify(products));renderProducts()}
 function renderProducts(){$('productRows').innerHTML='';$('productEmpty').style.display=products.length?'none':'block';products.forEach((p,i)=>{let tr=document.createElement('tr');[p.name,p.barcode||'—',cash(p.price)].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});let td=document.createElement('td'),b=document.createElement('button');b.textContent='Delete';b.className='red';b.style.padding='7px';b.onclick=()=>{products.splice(i,1);persist()};td.appendChild(b);tr.appendChild(td);$('productRows').appendChild(tr)})}
@@ -22,7 +22,54 @@ async function lookupBarcode(){let code=$('barcode').value.trim();if(!code)retur
 function showFound(name,meta,price){$('foundName').textContent=name;$('foundMeta').textContent=meta;$('foundPrice').value=price??'';$('foundBox').style.display='block';$('lookupStatus').textContent='Product identified. Check the name and set your shop price.'}
 function saveFoundProduct(){let code=$('barcode').value.trim(),name=$('foundName').textContent,price=$('foundPrice').value;if(!name||price===''||Number(price)<0){alert('Enter a valid shop price.');return}let p={name,barcode:code,price:Number(price)};let i=products.findIndex(x=>x.barcode===code);if(i>=0)products[i]=p;else products.push(p);persist();addToCart(p);$('lookupStatus').textContent='Saved and added to the current bill.';$('foundBox').style.display='none'}
 function addManual(){let name=$('manualName').value.trim(),barcode=$('manualBarcode').value.trim(),price=$('manualPrice').value;if(!name||price===''||Number(price)<0){alert('Enter product name and valid price.');return}let p={name,barcode,price:Number(price)},i=barcode?products.findIndex(x=>x.barcode===barcode):-1;if(i>=0)products[i]=p;else products.push(p);persist();$('manualName').value='';$('manualBarcode').value='';$('manualPrice').value='';}
-async function startScanner(){if(!('BarcodeDetector'in window)){alert('This browser does not support built-in barcode scanning. Try a recent Chrome browser or type the barcode.');return}try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('video').srcObject=stream;$('video').style.display='block';await $('video').play();scanning=true;scanTick()}catch(e){alert('Camera unavailable. Allow camera access and open this page using HTTPS.') }}async function scanTick(){if(!scanning)return;try{let found=await detector.detect($('video'));if(found.length){let code=found[0].rawValue;if(code!==lastCode){lastCode=code;$('barcode').value=code;stopScanner();await lookupBarcode();return}}}catch(e){}if(scanning)requestAnimationFrame(scanTick)}function stopScanner(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('video').style.display='none';setTimeout(()=>lastCode='',1500)}
+let html5Scanner=null,scannerRunning=false;
+async function startScanner(){
+  if(scannerRunning)return;
+  if(!window.Html5Qrcode){
+    $('lookupStatus').textContent='Scanner library did not load. Check your internet connection and refresh the page.';
+    return;
+  }
+  try{
+    $('reader').style.display='block';
+    $('lookupStatus').textContent='Starting camera… Allow camera permission if asked.';
+    html5Scanner=new Html5Qrcode('reader',{verbose:false});
+    const config={
+      fps:12,
+      qrbox:(vw,vh)=>({width:Math.min(320,Math.floor(vw*0.85)),height:Math.min(150,Math.floor(vh*0.45))}),
+      aspectRatio:1.777,
+      formatsToSupport:[
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.ITF
+      ]
+    };
+    await html5Scanner.start({facingMode:'environment'},config,async(decodedText)=>{
+      if(!scannerRunning)return;
+      $('barcode').value=decodedText;
+      await stopScanner();
+      await lookupBarcode();
+    },()=>{});
+    scannerRunning=true;
+    $('lookupStatus').textContent='Camera is on. Hold the barcode steady inside the scan box.';
+  }catch(e){
+    $('reader').style.display='none';
+    $('lookupStatus').textContent='Camera could not start. Allow camera permission, use HTTPS, and close other apps using the camera. You can also type the barcode.';
+    if(html5Scanner){try{await html5Scanner.clear()}catch(_){} html5Scanner=null;}
+  }
+}
+async function stopScanner(){
+  if(html5Scanner){
+    try{if(scannerRunning)await html5Scanner.stop()}catch(_){}
+    try{await html5Scanner.clear()}catch(_){}
+  }
+  scannerRunning=false;
+  html5Scanner=null;
+  $('reader').style.display='none';
+}
 function makePaymentQR(){let total=cart.reduce((s,p)=>s+p.price*p.qty,0),upi=$('upiId').value.trim(),name=$('shopName').value.trim()||'Shop';$('qr').innerHTML='';if(!upi||!upi.includes('@')||total<=0){$('qrStatus').textContent='Save a valid UPI ID and add products to the bill first.';return}if(typeof QRCode==='undefined'){$('qrStatus').textContent='QR generator did not load. Check internet and refresh.';return}let uri='upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent(name)+'&am='+total.toFixed(2)+'&cu=INR';new QRCode($('qr'),{text:uri,width:220,height:220});$('qrStatus').textContent='Bill amount: '+cash(total)+'. Ask customer to scan and verify payee and amount.'}
 function clearCart(){cart=[];$('qr').innerHTML='';$('qrStatus').textContent='';renderCart()}function saveSettings(){let n=$('shopName').value.trim(),u=$('upiId').value.trim();localStorage.setItem('sm_shop',n);localStorage.setItem('sm_upi',u);$('heading').textContent=n||'My Shop Manager 2.0';alert('Shop details saved in this browser.')}
 function downloadCSV(){let rows=[['Product','Barcode','Price INR'],...products.map(p=>[p.name,p.barcode||'',p.price])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='shop-price-list.csv';a.click();URL.revokeObjectURL(a.href)}
