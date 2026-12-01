@@ -1,43 +1,613 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Shop Manager 2.0</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Shop Manager 2.0</title>
 <style>
-:root{--green:#126b58;--bg:#f3f6f5;--ink:#172522;--muted:#64736f;--line:#dfe7e4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}header{background:var(--green);color:white;padding:22px 16px}header h1{margin:0;font-size:24px}header p{margin:7px 0 0;font-size:14px;color:#e0f3ed}main{max-width:1000px;margin:18px auto;padding:0 14px 40px;display:grid;gap:15px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 2px 8px #10251e0a}h2{font-size:18px;margin:0 0 13px}.row{display:flex;gap:10px;flex-wrap:wrap}.field{flex:1;min-width:130px}label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}input{width:100%;padding:12px;border:1px solid #cbd7d2;border-radius:9px;font-size:16px}button{border:0;border-radius:9px;padding:12px 15px;background:var(--green);color:white;font-weight:600;font-size:14px;cursor:pointer}button.secondary{background:#e6f1ed;color:#155b4c}button.red{background:#b42318}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.5}.status{margin-top:10px;font-size:14px}.result{font-size:23px;font-weight:bold;color:var(--green);margin-top:9px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}th{color:var(--muted)}td:last-child,th:last-child{text-align:right}.total{font-size:25px;font-weight:bold;color:var(--green);text-align:right;margin-top:14px}.notice{background:#fff8e6;border:1px solid #f0d58d;border-radius:9px;padding:11px;font-size:13px;line-height:1.5;margin-top:12px}#video{width:100%;max-height:260px;background:#111;border-radius:10px;display:none;margin-top:12px}#qr{display:flex;justify-content:center;margin:14px auto;min-height:10px}.productbox{padding:11px;background:#f1f7f4;border-radius:9px;margin-top:10px;display:none}.tag{display:inline-block;background:#e5f2ed;color:#155b4c;border-radius:20px;padding:4px 8px;font-size:11px}@media(min-width:760px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
-</style></head><body>
-<header><h1 id="heading">My Shop Manager 2.0</h1><p>Smart barcode lookup • Billing cart • Weight calculator • UPI QR</p></header>
+:root {
+  --green: #126b58;
+  --green-dark: #0d4f41;
+  --green-light: #e6f1ed;
+  --bg: #f3f6f5;
+  --ink: #172522;
+  --muted: #5d6d69;
+  --line: #dfe7e4;
+  --red: #b42318;
+  --red-bg: #fef3f2;
+  --amber: #b54708;
+  --amber-bg: #fff8e6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.4;
+}
+header {
+  background: var(--green);
+  color: white;
+  padding: 18px 16px;
+}
+.header-inner {
+  max-width: 1050px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 4px 0 0; font-size: 13px; color: #d6efe8; }
+.header-meta {
+  text-align: right;
+  font-size: 13px;
+}
+#liveClock {
+  font-weight: 700;
+  font-size: 15px;
+  background: rgba(255,255,255,0.14);
+  padding: 6px 12px;
+  border-radius: 8px;
+  display: inline-block;
+}
+#netStatus {
+  margin-top: 5px;
+  font-size: 12px;
+  display: block;
+}
+main {
+  max-width: 1050px;
+  margin: 16px auto;
+  padding: 0 12px 50px;
+  display: grid;
+  gap: 14px;
+}
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(16, 37, 30, 0.04);
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field { flex: 1; min-width: 120px; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
+input, select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd7d2;
+  border-radius: 9px;
+  font-size: 15px;
+  background: #fff;
+  color: var(--ink);
+}
+input:focus, select:focus {
+  outline: 2px solid var(--green);
+  border-color: var(--green);
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+  background: var(--green);
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.15s;
+}
+button:active { opacity: 0.85; }
+button.secondary { background: var(--green-light); color: #155b4c; }
+button.red { background: var(--red); color: white; }
+button.outline { background: transparent; border: 1px solid #cbd7d2; color: var(--ink); }
+button.sm { padding: 6px 10px; font-size: 13px; border-radius: 7px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+.muted, .hint { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 8px; }
+.status {
+  margin-top: 10px;
+  font-size: 13px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f4f7f6;
+}
+.status.error {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid #fecdca;
+  font-weight: 600;
+}
+.status.success {
+  background: #ecfdf3;
+  color: #027a48;
+  border: 1px solid #abefc6;
+}
+.result { font-size: 22px; font-weight: 800; color: var(--green); margin-top: 8px; }
+.tablewrap { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  text-align: left;
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  white-space: nowrap;
+}
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+td:last-child, th:last-child { text-align: right; }
+
+/* Bill summary box */
+.bill-summary {
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 14px;
+}
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.summary-line.grand {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--green);
+  border-top: 1px dashed #cbd7d2;
+  padding-top: 8px;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.notice {
+  background: var(--amber-bg);
+  border: 1px solid #f0d58d;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-top: 12px;
+  color: #7a2e0e;
+}
+#reader {
+  width: 100%;
+  max-width: 480px;
+  margin-top: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--green);
+  display: none;
+}
+#qr {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 14px auto 6px;
+  min-height: 10px;
+}
+#qr img, #qr canvas {
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.productbox {
+  padding: 12px;
+  background: #f1f7f4;
+  border: 1px solid #cbe3d9;
+  border-radius: 9px;
+  margin-top: 10px;
+  display: none;
+}
+.qty-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qty-ctrl span {
+  min-width: 22px;
+  text-align: center;
+  font-weight: 700;
+}
+.badge {
+  background: var(--green-light);
+  color: var(--green);
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (min-width: 780px) {
+  main { grid-template-columns: 1fr 1fr; }
+  .wide { grid-column: 1 / -1; }
+}
+@media (max-width: 500px) {
+  .header-meta { text-align: left; width: 100%; }
+  button { width: auto; }
+  .actions button { flex: 1 1 auto; }
+}
+/* Print receipt styling */
+@media print {
+  body * { visibility: hidden; }
+  #billCard, #billCard * { visibility: visible; }
+  #billCard { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1 id="heading">My Shop Manager 2.0</h1>
+      <p>Barcode Scanner • Billing & Discounts • UPI QR • Offline Backup</p>
+    </div>
+    <div class="header-meta">
+      <div id="liveClock">Loading date & time...</div>
+      <span id="netStatus">Checking connection...</span>
+    </div>
+  </div>
+</header>
+
 <main>
-<section class="card"><h2>1. Scan or enter barcode</h2><div class="actions"><button onclick="startScanner()">Open camera scanner</button><button class="secondary" onclick="stopScanner()">Stop camera</button></div><div id="reader" style="width:100%;max-width:520px;margin-top:12px;display:none"></div><label style="margin-top:12px">Barcode number</label><div class="row"><div class="field"><input id="barcode" placeholder="Scan or type barcode"></div><button onclick="lookupBarcode()">Find product</button></div><div id="lookupStatus" class="status muted">Scan a product. The website will search its product catalogue.</div><div class="productbox" id="foundBox"><b id="foundName"></b><div class="muted" id="foundMeta"></div><div class="row" style="margin-top:9px"><div class="field"><label>Set your shop price (₹)</label><input id="foundPrice" type="number" min="0" step="0.01" placeholder="Enter selling price"></div><div class="field" style="align-self:end"><button onclick="saveFoundProduct()">Save product</button></div></div></div><p class="hint">Camera scanning uses a compatibility scanner library for common EAN/UPC barcodes. Product names are looked up using the Open Food Facts catalogue. Some barcodes—especially local or non-food products—may not be listed. Add an unknown item manually once and it will be remembered on this device.</p></section>
-<section class="card"><h2>2. Sugar / weight calculator</h2><div class="row"><div class="field"><label>Price for 1 kg (₹)</label><input id="kgPrice" type="number" min="0" step="0.01" placeholder="e.g. 50"></div><div class="field"><label>Weight (grams)</label><input id="grams" type="number" min="0" value="750"></div></div><div class="result" id="weightResult">₹0.00</div><div class="hint">Price per kg × grams ÷ 1000</div></section>
-<section class="card wide"><h2>3. Current bill</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div><div id="cartEmpty" class="muted" style="padding:12px;text-align:center">No items in the bill yet. Scan or add a product.</div><div class="total" id="billTotal">Total: ₹0.00</div><div class="actions"><button onclick="makePaymentQR()">Generate bill payment QR</button><button class="secondary" onclick="clearCart()">New bill / Clear</button></div><div id="qr"></div><div id="qrStatus" class="hint"></div><div class="notice">The QR creates a UPI payment request only. It cannot confirm payment. Check your UPI app or bank before completing the sale.</div></section>
-<section class="card"><h2>4. Add product manually</h2><label>Product name</label><input id="manualName" placeholder="e.g. Local rice packet"><div class="row" style="margin-top:10px"><div class="field"><label>Barcode (optional)</label><input id="manualBarcode" placeholder="Barcode number"></div><div class="field"><label>Price (₹)</label><input id="manualPrice" type="number" min="0" step="0.01" placeholder="e.g. 45"></div></div><div class="actions"><button onclick="addManual()">Save product</button></div></section>
-<section class="card"><h2>5. UPI shop details</h2><label>Shop name</label><input id="shopName" placeholder="My Shop"><label style="margin-top:9px">UPI ID</label><input id="upiId" placeholder="yourname@upi"><div class="actions"><button class="secondary" onclick="saveSettings()">Save details</button></div><div class="hint">Your UPI ID and shop name are stored only in this browser on this device.</div></section>
-<section class="card wide"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">6. Saved product price list</h2><button class="secondary" onclick="downloadCSV()">Download CSV</button></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Barcode</th><th>Price</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div><div id="productEmpty" class="muted" style="padding:12px;text-align:center">No saved products yet.</div></section>
+  <!-- 1. SCANNER & BARCODE LOOKUP -->
+  <section class="card">
+    <h2>1. Scan or enter barcode</h2>
+    <div class="actions">
+      <button onclick="startScanner()">📷 Open Camera Scanner</button>
+      <button class="secondary" onclick="stopScanner()">Stop Camera</button>
+    </div>
+    <div id="reader"></div>
+
+    <label style="margin-top:12px">Barcode number</label>
+    <div class="row">
+      <div class="field">
+        <input id="barcode" inputmode="numeric" placeholder="Scan or type barcode & press Enter">
+      </div>
+      <button onclick="lookupBarcode()">Find Product</button>
+    </div>
+
+    <div id="lookupStatus" class="status">Ready to scan or search barcode.</div>
+
+    <div class="productbox" id="foundBox">
+      <b id="foundName" style="font-size:15px"></b>
+      <div class="muted" id="foundMeta" style="margin-top:2px"></div>
+      <div class="row" style="margin-top:10px">
+        <div class="field">
+          <label>Selling Price (₹)</label>
+          <input id="foundPrice" type="number" min="0" step="0.01" placeholder="Enter price">
+        </div>
+        <div class="field" style="align-self:end">
+          <button onclick="saveFoundProduct()" style="width:100%">Save & Add to Bill</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">Checks your saved local products first, then searches the online Open Food Facts catalogue.</p>
+  </section>
+
+  <!-- 2. WEIGHT / LOOSE ITEM CALCULATOR -->
+  <section class="card">
+    <h2>2. Weight / loose item calculator</h2>
+    <div class="row">
+      <div class="field">
+        <label>Item Name (optional)</label>
+        <input id="weightName" placeholder="e.g. Sugar / Rice">
+      </div>
+      <div class="field">
+        <label>Price per 1 kg (₹)</label>
+        <input id="kgPrice" type="number" min="0" step="0.01" placeholder="e.g. 50">
+      </div>
+      <div class="field">
+        <label>Weight (grams)</label>
+        <input id="grams" type="number" min="0" value="500">
+      </div>
+    </div>
+    <div class="row" style="align-items:center; justify-content:space-between; margin-top:10px">
+      <div class="result" id="weightResult">₹0.00</div>
+      <button class="secondary" onclick="addWeightItemToBill()">+ Add to Bill</button>
+    </div>
+    <div class="hint">Formula: (Price per kg × grams) ÷ 1000. Click "+ Add to Bill" to include directly in cart.</div>
+  </section>
+
+  <!-- 3. CURRENT BILL, DISCOUNT & PAYMENT QR -->
+  <section class="card wide" id="billCard">
+    <h2>
+      <span>3. Current Bill</span>
+      <span class="badge" id="billItemCount">0 items</span>
+    </h2>
+
+    <!-- Quick Add from Saved Products -->
+    <div class="row no-print" style="margin-bottom:10px; background:#f8faf9; padding:10px; border-radius:9px; border:1px solid var(--line)">
+      <div class="field" style="flex:2">
+        <label>Quick-add from saved products</label>
+        <select id="quickSelect">
+          <option value="">-- Select a saved product --</option>
+        </select>
+      </div>
+      <div style="align-self:end">
+        <button class="secondary" onclick="quickAddSelected()">+ Add Item</button>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Amount</th>
+            <th class="no-print">Action</th>
+          </tr>
+        </thead>
+        <tbody id="cartRows"></tbody>
+      </table>
+    </div>
+    <div id="cartEmpty" class="muted" style="padding:14px; text-align:center">No items in the bill yet. Scan, quick-add, or enter a product.</div>
+
+    <!-- Discount & Customer Section -->
+    <div class="row no-print" style="margin-top:14px">
+      <div class="field">
+        <label>Customer Name / Note (optional)</label>
+        <input id="customerNote" placeholder="e.g. Walk-in / Rahul">
+      </div>
+      <div class="field">
+        <label>Discount Type</label>
+        <select id="discountType" onchange="renderCart()">
+          <option value="flat">Flat Amount (₹)</option>
+          <option value="percent">Percentage (%)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Discount Value</label>
+        <input id="discountVal" type="number" min="0" step="0.01" value="0" oninput="renderCart()">
+      </div>
+    </div>
+
+    <!-- Totals Breakdown -->
+    <div class="bill-summary">
+      <div class="summary-line">
+        <span>Subtotal:</span>
+        <span id="billSubtotal">₹0.00</span>
+      </div>
+      <div class="summary-line" style="color:var(--red)">
+        <span>Discount:</span>
+        <span id="billDiscount">- ₹0.00</span>
+      </div>
+      <div class="summary-line grand">
+        <span>Payable Total:</span>
+        <span id="billTotal">₹0.00</span>
+      </div>
+    </div>
+
+    <div class="actions no-print">
+      <button onclick="makePaymentQR()">📱 Generate UPI QR</button>
+      <button class="secondary" onclick="completeSale()">✅ Complete & Save Sale</button>
+      <button class="outline" onclick="window.print()">🖨️ Print Receipt</button>
+      <button class="red" onclick="clearCart()">🗑️ Clear Bill</button>
+    </div>
+
+    <div id="qr"></div>
+    <div id="qrStatus" class="status" style="display:none; text-align:center"></div>
+
+    <div class="notice no-print">
+      <strong>Payment Verification:</strong> The QR code creates a UPI payment request for the exact payable total. Always verify payment receipt on your own UPI app or bank SMS before handing over goods.
+    </div>
+  </section>
+
+  <!-- 4. ADD PRODUCT MANUALLY -->
+  <section class="card">
+    <h2>4. Add / Update Product</h2>
+    <label>Product name *</label>
+    <input id="manualName" placeholder="e.g. Local Rice 1kg">
+    <div class="row" style="margin-top:10px">
+      <div class="field">
+        <label>Barcode (optional)</label>
+        <input id="manualBarcode" inputmode="numeric" placeholder="Barcode number">
+      </div>
+      <div class="field">
+        <label>Selling Price (₹) *</label>
+        <input id="manualPrice" type="number" min="0" step="0.01" placeholder="e.g. 60">
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="addManual()">💾 Save Product Locally</button>
+      <button class="secondary" onclick="addManual(true)">Save & Add to Bill</button>
+    </div>
+    <div id="manualStatus" class="hint"></div>
+  </section>
+
+  <!-- 5. UPI SHOP DETAILS & BACKUP/RESTORE -->
+  <section class="card">
+    <h2>5. Shop UPI & Device Backup</h2>
+    <div class="row">
+      <div class="field">
+        <label>Shop name</label>
+        <input id="shopName" placeholder="My Shop">
+      </div>
+      <div class="field">
+        <label>UPI ID (for QR)</label>
+        <input id="upiId" placeholder="yourname@okicici / yourname@ybl">
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="saveSettings()">Save UPI Details</button>
+    </div>
+
+    <hr style="border:0; border-top:1px solid var(--line); margin:16px 0">
+    <label>Device Data Backup & Restore (JSON)</label>
+    <div class="actions">
+      <button class="secondary" onclick="exportFullBackup()">⬇️ Download Full Backup</button>
+      <button class="outline" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importFullBackup(event)">
+    </div>
+    <p class="hint">All products, sales history, and UPI settings are stored in this browser. Download a backup regularly so you never lose data if browser cache is cleared.</p>
+  </section>
+
+  <!-- 6. SAVED PRODUCT PRICE LIST -->
+  <section class="card wide">
+    <h2>
+      <span>6. Saved Products (<span id="prodCount">0</span>)</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap">
+        <button class="secondary sm" onclick="downloadProductsCSV()">Export Products CSV</button>
+        <button class="red sm" onclick="clearAllProducts()">Clear All Products</button>
+      </div>
+    </h2>
+    <input id="productSearch" placeholder="Search saved products by name or barcode..." oninput="renderProducts()" style="margin-bottom:8px">
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Barcode</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="productRows"></tbody>
+      </table>
+    </div>
+    <div id="productEmpty" class="muted" style="padding:12px; text-align:center">No saved products yet.</div>
+  </section>
+
+  <!-- 7. SALES HISTORY & CSV EXPORT -->
+  <section class="card wide">
+    <h2>
+      <span>7. Completed Sales History (<span id="salesCount">0</span>)</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap">
+        <button class="secondary sm" onclick="downloadSalesCSV()">📊 Export Sales CSV</button>
+        <button class="red sm" onclick="clearAllSales()">Clear Sales History</button>
+      </div>
+    </h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Discount</th>
+            <th>Final Paid</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="salesRows"></tbody>
+      </table>
+    </div>
+    <div id="salesEmpty" class="muted" style="padding:12px; text-align:center">No completed sales recorded yet. Click "Complete & Save Sale" on a bill to record it.</div>
+  </section>
 </main>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
-const $=id=>document.getElementById(id);let products=JSON.parse(localStorage.getItem('sm_products')||'[]'),cart=[],stream=null,detector=null,scanning=false,lastCode='';
-function cash(n){return '₹'+Number(n||0).toFixed(2)}function persist(){localStorage.setItem('sm_products',JSON.stringify(products));renderProducts()}
-function renderProducts(){$('productRows').innerHTML='';$('productEmpty').style.display=products.length?'none':'block';products.forEach((p,i)=>{let tr=document.createElement('tr');[p.name,p.barcode||'—',cash(p.price)].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});let td=document.createElement('td'),b=document.createElement('button');b.textContent='Delete';b.className='red';b.style.padding='7px';b.onclick=()=>{products.splice(i,1);persist()};td.appendChild(b);tr.appendChild(td);$('productRows').appendChild(tr)})}
-function addToCart(p){let existing=cart.find(x=>x.barcode&&x.barcode===p.barcode);if(existing)existing.qty++;else cart.push({...p,qty:1});renderCart()}
-function renderCart(){$('cartRows').innerHTML='';$('cartEmpty').style.display=cart.length?'none':'block';let total=0;cart.forEach((p,i)=>{let amount=p.price*p.qty;total+=amount;let tr=document.createElement('tr');[p.name,String(p.qty),cash(p.price),cash(amount)].forEach(v=>{let td=document.createElement('td');td.textContent=v;tr.appendChild(td)});let td=document.createElement('td'),b=document.createElement('button');b.textContent='−';b.className='secondary';b.style.padding='6px 11px';b.onclick=()=>{p.qty--;if(p.qty<=0)cart.splice(i,1);renderCart()};td.appendChild(b);tr.appendChild(td);$('cartRows').appendChild(tr)});$('billTotal').textContent='Total: '+cash(total)}
-async function lookupBarcode(){let code=$('barcode').value.trim();if(!code)return;$('lookupStatus').textContent='Searching saved products and catalogue…';$('foundBox').style.display='none';let local=products.find(p=>p.barcode===code);if(local){showFound(local.name,'Saved in your shop price list',local.price);return}try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_en,brands,quantity');if(!r.ok)throw Error('lookup failed');let d=await r.json();if(d.status===1&&d.product){let p=d.product,name=p.product_name||p.product_name_en||'Unknown product';showFound(name,[p.brands,p.quantity].filter(Boolean).join(' • ')||'Found in Open Food Facts catalogue','');}else{$('lookupStatus').textContent='Barcode not found in the online catalogue. Enter its name and price below to save it for next time.';$('manualBarcode').value=code;}}catch(e){$('lookupStatus').textContent='Could not reach the product catalogue. Check internet, or add this barcode manually.';$('manualBarcode').value=code}}
-function showFound(name,meta,price){$('foundName').textContent=name;$('foundMeta').textContent=meta;$('foundPrice').value=price??'';$('foundBox').style.display='block';$('lookupStatus').textContent='Product identified. Check the name and set your shop price.'}
-function saveFoundProduct(){let code=$('barcode').value.trim(),name=$('foundName').textContent,price=$('foundPrice').value;if(!name||price===''||Number(price)<0){alert('Enter a valid shop price.');return}let p={name,barcode:code,price:Number(price)};let i=products.findIndex(x=>x.barcode===code);if(i>=0)products[i]=p;else products.push(p);persist();addToCart(p);$('lookupStatus').textContent='Saved and added to the current bill.';$('foundBox').style.display='none'}
-function addManual(){let name=$('manualName').value.trim(),barcode=$('manualBarcode').value.trim(),price=$('manualPrice').value;if(!name||price===''||Number(price)<0){alert('Enter product name and valid price.');return}let p={name,barcode,price:Number(price)},i=barcode?products.findIndex(x=>x.barcode===barcode):-1;if(i>=0)products[i]=p;else products.push(p);persist();$('manualName').value='';$('manualBarcode').value='';$('manualPrice').value='';}
-let html5Scanner=null,scannerRunning=false;
-async function startScanner(){
-  if(scannerRunning)return;
-  if(!window.Html5Qrcode){
-    $('lookupStatus').textContent='Scanner library did not load. Check your internet connection and refresh the page.';
+
+<!-- Libraries -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// --- STATE & LOCAL STORAGE ---
+let products = JSON.parse(localStorage.getItem('sm_products') || '[]');
+let sales = JSON.parse(localStorage.getItem('sm_sales') || '[]');
+let cart = JSON.parse(localStorage.getItem('sm_cart') || '[]');
+let html5Scanner = null;
+let scannerRunning = false;
+
+function cash(n) {
+  return '₹' + Number(n || 0).toFixed(2);
+}
+
+// --- 1. LIVE DATE, TIME & NETWORK STATUS ---
+function updateClockAndNet() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', {
+    weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+  });
+  const timeStr = now.toLocaleTimeString('en-IN', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  $('liveClock').textContent = `${dateStr} • ${timeStr}`;
+
+  if (navigator.onLine) {
+    $('netStatus').textContent = '🟢 Online (Barcode lookup active)';
+    $('netStatus').style.color = '#b7f7d8';
+  } else {
+    $('netStatus').textContent = '🔴 Offline (Local products, billing & QR work offline)';
+    $('netStatus').style.color = '#ffd4d0';
+  }
+}
+setInterval(updateClockAndNet, 1000);
+window.addEventListener('online', updateClockAndNet);
+window.addEventListener('offline', updateClockAndNet);
+updateClockAndNet();
+
+// --- PERSISTENCE HELPERS ---
+function saveProductsLocal() {
+  localStorage.setItem('sm_products', JSON.stringify(products));
+  renderProducts();
+  updateQuickSelect();
+}
+
+function saveSalesLocal() {
+  localStorage.setItem('sm_sales', JSON.stringify(sales));
+  renderSales();
+}
+
+function saveCartLocal() {
+  localStorage.setItem('sm_cart', JSON.stringify(cart));
+}
+
+function setStatus(elId, msg, type = '') {
+  const el = $(elId);
+  el.style.display = 'block';
+  el.className = 'status' + (type ? ' ' + type : '');
+  el.textContent = msg;
+}
+
+// --- 2. BARCODE SCANNER (WITH ROBUST ERROR HANDLING) ---
+async function startScanner() {
+  if (scannerRunning) return;
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus('lookupStatus', 'Error: Camera API not supported in this browser or blocked because the page is not using HTTPS.', 'error');
     return;
   }
-  try{
-    $('reader').style.display='block';
-    $('lookupStatus').textContent='Starting camera… Allow camera permission if asked.';
-    html5Scanner=new Html5Qrcode('reader',{verbose:false});
-    const config={
-      fps:12,
-      qrbox:(vw,vh)=>({width:Math.min(320,Math.floor(vw*0.85)),height:Math.min(150,Math.floor(vh*0.45))}),
-      aspectRatio:1.777,
-      formatsToSupport:[
+
+  if (typeof Html5Qrcode === 'undefined') {
+    setStatus('lookupStatus', 'Error: Camera scanner library failed to load. Check your internet connection and reload the page.', 'error');
+    return;
+  }
+
+  try {
+    $('reader').style.display = 'block';
+    setStatus('lookupStatus', 'Requesting camera permission...');
+    html5Scanner = new Html5Qrcode('reader', { verbose: false });
+
+    const config = {
+      fps: 12,
+      qrbox: (vw, vh) => ({
+        width: Math.min(300, Math.floor(vw * 0.82)),
+        height: Math.min(140, Math.floor(vh * 0.42))
+      }),
+      formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
         Html5QrcodeSupportedFormats.EAN_8,
         Html5QrcodeSupportedFormats.UPC_A,
@@ -47,31 +617,586 @@ async function startScanner(){
         Html5QrcodeSupportedFormats.ITF
       ]
     };
-    await html5Scanner.start({facingMode:'environment'},config,async(decodedText)=>{
-      if(!scannerRunning)return;
-      $('barcode').value=decodedText;
-      await stopScanner();
-      await lookupBarcode();
-    },()=>{});
-    scannerRunning=true;
-    $('lookupStatus').textContent='Camera is on. Hold the barcode steady inside the scan box.';
-  }catch(e){
-    $('reader').style.display='none';
-    $('lookupStatus').textContent='Camera could not start. Allow camera permission, use HTTPS, and close other apps using the camera. You can also type the barcode.';
-    if(html5Scanner){try{await html5Scanner.clear()}catch(_){} html5Scanner=null;}
+
+    await html5Scanner.start(
+      { facingMode: 'environment' },
+      config,
+      async (decodedText) => {
+        if (!scannerRunning) return;
+        $('barcode').value = decodedText.trim();
+        await stopScanner();
+        await lookupBarcode();
+      },
+      () => {}
+    );
+
+    scannerRunning = true;
+    setStatus('lookupStatus', 'Camera active. Point at a barcode inside the box.', 'success');
+  } catch (err) {
+    $('reader').style.display = 'none';
+    scannerRunning = false;
+    html5Scanner = null;
+
+    let reason = 'Camera failed to start.';
+    const msg = String(err && err.message ? err.message : err);
+    if (msg.includes('NotAllowedError') || msg.includes('Permission')) {
+      reason = 'Camera permission denied. Allow camera access in your browser site settings and try again.';
+    } else if (msg.includes('NotFoundError') || msg.includes('Requested device not found')) {
+      reason = 'No camera found on this device. You can still type the barcode manually.';
+    } else if (msg.includes('NotReadableError') || msg.includes('in use')) {
+      reason = 'Camera is currently being used by another app. Close other camera apps and retry.';
+    } else if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+      reason = 'Camera requires a secure HTTPS connection. Type the barcode manually instead.';
+    }
+    setStatus('lookupStatus', 'Camera Error: ' + reason, 'error');
   }
 }
-async function stopScanner(){
-  if(html5Scanner){
-    try{if(scannerRunning)await html5Scanner.stop()}catch(_){}
-    try{await html5Scanner.clear()}catch(_){}
+
+async function stopScanner() {
+  if (html5Scanner) {
+    try { if (scannerRunning) await html5Scanner.stop(); } catch (_) {}
+    try { await html5Scanner.clear(); } catch (_) {}
   }
-  scannerRunning=false;
-  html5Scanner=null;
-  $('reader').style.display='none';
+  scannerRunning = false;
+  html5Scanner = null;
+  $('reader').style.display = 'none';
 }
-function makePaymentQR(){let total=cart.reduce((s,p)=>s+p.price*p.qty,0),upi=$('upiId').value.trim(),name=$('shopName').value.trim()||'Shop';$('qr').innerHTML='';if(!upi||!upi.includes('@')||total<=0){$('qrStatus').textContent='Save a valid UPI ID and add products to the bill first.';return}if(typeof QRCode==='undefined'){$('qrStatus').textContent='QR generator did not load. Check internet and refresh.';return}let uri='upi://pay?pa='+encodeURIComponent(upi)+'&pn='+encodeURIComponent(name)+'&am='+total.toFixed(2)+'&cu=INR';new QRCode($('qr'),{text:uri,width:220,height:220});$('qrStatus').textContent='Bill amount: '+cash(total)+'. Ask customer to scan and verify payee and amount.'}
-function clearCart(){cart=[];$('qr').innerHTML='';$('qrStatus').textContent='';renderCart()}function saveSettings(){let n=$('shopName').value.trim(),u=$('upiId').value.trim();localStorage.setItem('sm_shop',n);localStorage.setItem('sm_upi',u);$('heading').textContent=n||'My Shop Manager 2.0';alert('Shop details saved in this browser.')}
-function downloadCSV(){let rows=[['Product','Barcode','Price INR'],...products.map(p=>[p.name,p.barcode||'',p.price])],csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='shop-price-list.csv';a.click();URL.revokeObjectURL(a.href)}
-function calc(){let p=Number($('kgPrice').value)||0,g=Number($('grams').value)||0;$('weightResult').textContent=cash(p*g/1000)}$('kgPrice').addEventListener('input',calc);$('grams').addEventListener('input',calc);$('barcode').addEventListener('keydown',e=>{if(e.key==='Enter')lookupBarcode()});$('shopName').value=localStorage.getItem('sm_shop')||'';$('upiId').value=localStorage.getItem('sm_upi')||'';$('heading').textContent=$('shopName').value||'My Shop Manager 2.0';renderProducts();renderCart();calc();
-</script></body></html>
+
+// --- 3. BARCODE LOOKUP (LOCAL FIRST, THEN ONLINE WITH OFFLINE ERROR HANDLING) ---
+async function lookupBarcode() {
+  const code = $('barcode').value.trim();
+  if (!code) {
+    setStatus('lookupStatus', 'Please scan or enter a barcode number first.', 'error');
+    return;
+  }
+
+  $('foundBox').style.display = 'none';
+
+  // Check local database first (works 100% offline)
+  const local = products.find(p => p.barcode === code);
+  if (local) {
+    addToCart(local);
+    setStatus('lookupStatus', `Added "${local.name}" (${cash(local.price)}) to Current Bill!`, 'success');
+    $('barcode').value = '';
+    return;
+  }
+
+  // Not found locally -> check internet
+  if (!navigator.onLine) {
+    $('manualBarcode').value = code;
+    setStatus('lookupStatus', `Offline Error: You have no internet connection, and barcode "${code}" is not saved locally. Add it in Section 4 below.`, 'error');
+    return;
+  }
+
+  setStatus('lookupStatus', 'Not in local list. Searching online product catalogue...');
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(
+      'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=product_name,product_name_en,brands,quantity',
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+
+    if (!res.ok) throw new Error('Server returned status ' + res.status);
+    const data = await res.json();
+
+    if (data.status === 1 && data.product) {
+      const p = data.product;
+      const name = p.product_name || p.product_name_en || 'Unnamed Product';
+      const meta = [p.brands, p.quantity].filter(Boolean).join(' • ') || 'Found in online catalogue';
+      showFound(name, meta, '');
+    } else {
+      $('manualBarcode').value = code;
+      setStatus('lookupStatus', `Barcode "${code}" not found online. Enter its name & price in Section 4 to save it.`, 'error');
+    }
+  } catch (e) {
+    $('manualBarcode').value = code;
+    const errText = e.name === 'AbortError'
+      ? 'Internet request timed out. Check your network or add the product manually below.'
+      : 'Internet error: Could not reach online product database. You can still add this item manually in Section 4.';
+    setStatus('lookupStatus', errText, 'error');
+  }
+}
+
+function showFound(name, meta, price) {
+  $('foundName').textContent = name;
+  $('foundMeta').textContent = meta;
+  $('foundPrice').value = price ?? '';
+  $('foundBox').style.display = 'block';
+  setStatus('lookupStatus', 'Product found! Enter your selling price and click "Save & Add to Bill".', 'success');
+  $('foundPrice').focus();
+}
+
+function saveFoundProduct() {
+  const code = $('barcode').value.trim();
+  const name = $('foundName').textContent.trim();
+  const price = parseFloat($('foundPrice').value);
+
+  if (!name || isNaN(price) || price < 0) {
+    alert('Please enter a valid selling price (0 or higher).');
+    return;
+  }
+
+  const item = { name, barcode: code, price };
+  upsertProduct(item);
+  addToCart(item);
+
+  $('foundBox').style.display = 'none';
+  $('barcode').value = '';
+  setStatus('lookupStatus', `Saved "${name}" (${cash(price)}) and added to bill.`, 'success');
+}
+
+// --- 4. ADD / UPDATE PRODUCT ---
+function upsertProduct(item) {
+  const idx = item.barcode
+    ? products.findIndex(x => x.barcode === item.barcode)
+    : products.findIndex(x => x.name.toLowerCase() === item.name.toLowerCase());
+
+  if (idx >= 0) {
+    products[idx] = item;
+  } else {
+    products.unshift(item);
+  }
+  saveProductsLocal();
+}
+
+function addManual(alsoAddToBill = false) {
+  const name = $('manualName').value.trim();
+  const barcode = $('manualBarcode').value.trim();
+  const price = parseFloat($('manualPrice').value);
+
+  if (!name) {
+    alert('Please enter a product name.');
+    $('manualName').focus();
+    return;
+  }
+  if (isNaN(price) || price < 0) {
+    alert('Please enter a valid price.');
+    $('manualPrice').focus();
+    return;
+  }
+
+  const item = { name, barcode, price };
+  upsertProduct(item);
+
+  if (alsoAddToBill) {
+    addToCart(item);
+  }
+
+  $('manualName').value = '';
+  $('manualBarcode').value = '';
+  $('manualPrice').value = '';
+  $('manualStatus').textContent = `Saved "${name}" (${cash(price)}) locally.` + (alsoAddToBill ? ' Added to Current Bill.' : '');
+}
+
+// --- 5. WEIGHT CALCULATOR ---
+function calcWeight() {
+  const p = parseFloat($('kgPrice').value) || 0;
+  const g = parseFloat($('grams').value) || 0;
+  const total = (p * g) / 1000;
+  $('weightResult').textContent = cash(total);
+  return total;
+}
+$('kgPrice').addEventListener('input', calcWeight);
+$('grams').addEventListener('input', calcWeight);
+
+function addWeightItemToBill() {
+  const total = calcWeight();
+  const g = parseFloat($('grams').value) || 0;
+  if (total <= 0 || g <= 0) {
+    alert('Enter valid price per kg and grams first.');
+    return;
+  }
+  const baseName = $('weightName').value.trim() || 'Loose Item';
+  const label = `${baseName} (${g}g)`;
+  cart.push({ name: label, barcode: '', price: Number(total.toFixed(2)), qty: 1 });
+  renderCart();
+}
+
+// --- 6. CURRENT BILL, QUANTITIES & DISCOUNTS ---
+function addToCart(p) {
+  const existing = cart.find(x =>
+    (p.barcode && x.barcode === p.barcode) ||
+    (!p.barcode && x.name.toLowerCase() === p.name.toLowerCase() && x.price === p.price)
+  );
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ name: p.name, barcode: p.barcode || '', price: Number(p.price), qty: 1 });
+  }
+  renderCart();
+}
+
+function quickAddSelected() {
+  const idx = $('quickSelect').value;
+  if (idx === '') return;
+  const p = products[Number(idx)];
+  if (p) addToCart(p);
+  $('quickSelect').value = '';
+}
+
+function changeQty(index, delta) {
+  if (!cart[index]) return;
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) {
+    cart.splice(index, 1);
+  }
+  renderCart();
+}
+
+function removeCartItem(index) {
+  cart.splice(index, 1);
+  renderCart();
+}
+
+function getBillTotals() {
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const discType = $('discountType').value;
+  const discInput = Math.max(0, parseFloat($('discountVal').value) || 0);
+
+  let discountAmt = 0;
+  if (discType === 'percent') {
+    const pct = Math.min(100, discInput);
+    discountAmt = (subtotal * pct) / 100;
+  } else {
+    discountAmt = Math.min(subtotal, discInput);
+  }
+
+  const finalTotal = Math.max(0, subtotal - discountAmt);
+  return { subtotal, discountAmt, finalTotal };
+}
+
+function renderCart() {
+  saveCartLocal();
+  const tbody = $('cartRows');
+  tbody.innerHTML = '';
+  $('cartEmpty').style.display = cart.length ? 'none' : 'block';
+
+  let totalQty = 0;
+  cart.forEach((item, i) => {
+    totalQty += item.qty;
+    const lineAmt = item.price * item.qty;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(item.name)}</strong></td>
+      <td>${cash(item.price)}</td>
+      <td>
+        <div class="qty-ctrl">
+          <button class="secondary sm no-print" onclick="changeQty(${i}, -1)">−</button>
+          <span>${item.qty}</span>
+          <button class="secondary sm no-print" onclick="changeQty(${i}, 1)">+</button>
+        </div>
+      </td>
+      <td><strong>${cash(lineAmt)}</strong></td>
+      <td class="no-print">
+        <button class="red sm" onclick="removeCartItem(${i})" title="Remove item">✕</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  $('billItemCount').textContent = `${totalQty} item${totalQty === 1 ? '' : 's'}`;
+
+  const { subtotal, discountAmt, finalTotal } = getBillTotals();
+  $('billSubtotal').textContent = cash(subtotal);
+  $('billDiscount').textContent = '- ' + cash(discountAmt);
+  $('billTotal').textContent = cash(finalTotal);
+
+  // Clear stale QR if cart changes
+  $('qr').innerHTML = '';
+  $('qrStatus').style.display = 'none';
+}
+
+function clearCart() {
+  if (cart.length > 0 && !confirm('Clear all items from the current bill?')) return;
+  cart = [];
+  $('discountVal').value = 0;
+  $('customerNote').value = '';
+  $('qr').innerHTML = '';
+  $('qrStatus').style.display = 'none';
+  renderCart();
+}
+
+// --- 7. WORKING UPI PAYMENT QR GENERATOR ---
+function makePaymentQR() {
+  const { finalTotal } = getBillTotals();
+  const upi = $('upiId').value.trim();
+  const shop = $('shopName').value.trim() || 'Shop';
+
+  $('qr').innerHTML = '';
+
+  if (cart.length === 0 || finalTotal <= 0) {
+    setStatus('qrStatus', 'Error: Add items to the bill (payable total must be greater than ₹0) before generating a QR.', 'error');
+    return;
+  }
+
+  if (!upi || !upi.includes('@')) {
+    setStatus('qrStatus', 'Error: Enter and save a valid UPI ID (e.g., name@okaxis) in Section 5 first.', 'error');
+    $('upiId').focus();
+    return;
+  }
+
+  if (typeof QRCode === 'undefined') {
+    setStatus('qrStatus', 'Error: QR generator library did not load. Check your internet connection and refresh.', 'error');
+    return;
+  }
+
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(shop)}&am=${finalTotal.toFixed(2)}&cu=INR`;
+
+  new QRCode($('qr'), {
+    text: upiUri,
+    width: 210,
+    height: 210,
+    colorDark: '#172522',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  setStatus('qrStatus', `Scan with any UPI app to pay ${cash(finalTotal)} to ${shop} (${upi})`, 'success');
+}
+
+// --- 8. COMPLETE SALE & SALES HISTORY ---
+function completeSale() {
+  if (cart.length === 0) {
+    alert('Cannot complete an empty bill. Add items first.');
+    return;
+  }
+
+  const { subtotal, discountAmt, finalTotal } = getBillTotals();
+  const now = new Date();
+  const timestamp = now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+  const saleRecord = {
+    id: Date.now(),
+    datetime: timestamp,
+    customer: $('customerNote').value.trim() || 'Walk-in',
+    itemsSummary: cart.map(c => `${c.name} x${c.qty}`).join('; '),
+    itemCount: cart.reduce((s, c) => s + c.qty, 0),
+    subtotal: Number(subtotal.toFixed(2)),
+    discount: Number(discountAmt.toFixed(2)),
+    total: Number(finalTotal.toFixed(2))
+  };
+
+  sales.unshift(saleRecord);
+  saveSalesLocal();
+
+  // Reset cart without confirmation prompt
+  cart = [];
+  $('discountVal').value = 0;
+  $('customerNote').value = '';
+  $('qr').innerHTML = '';
+  $('qrStatus').style.display = 'none';
+  renderCart();
+
+  alert(`Sale of ${cash(saleRecord.total)} recorded in Sales History!`);
+}
+
+function renderSales() {
+  $('salesCount').textContent = sales.length;
+  const tbody = $('salesRows');
+  tbody.innerHTML = '';
+  $('salesEmpty').style.display = sales.length ? 'none' : 'block';
+
+  sales.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(s.datetime)}</td>
+      <td>${escapeHtml(s.customer)}</td>
+      <td style="white-space:normal; min-width:160px">${escapeHtml(s.itemsSummary)}</td>
+      <td>${cash(s.discount)}</td>
+      <td><strong>${cash(s.total)}</strong></td>
+      <td><button class="red sm" onclick="deleteSale(${i})">Delete</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function deleteSale(index) {
+  if (!confirm('Delete this sale record?')) return;
+  sales.splice(index, 1);
+  saveSalesLocal();
+}
+
+function clearAllSales() {
+  if (sales.length === 0) return;
+  if (!confirm('Are you sure you want to delete ALL completed sales history?')) return;
+  sales = [];
+  saveSalesLocal();
+}
+
+// --- 9. SAVED PRODUCTS RENDERING & CONTROLS ---
+function renderProducts() {
+  $('prodCount').textContent = products.length;
+  const q = ($('productSearch').value || '').trim().toLowerCase();
+  const tbody = $('productRows');
+  tbody.innerHTML = '';
+
+  const filtered = products
+    .map((p, idx) => ({ ...p, originalIndex: idx }))
+    .filter(p => !q || p.name.toLowerCase().includes(q) || (p.barcode && p.barcode.toLowerCase().includes(q)));
+
+  $('productEmpty').style.display = filtered.length ? 'none' : 'block';
+
+  filtered.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(p.name)}</strong></td>
+      <td>${escapeHtml(p.barcode || '—')}</td>
+      <td>${cash(p.price)}</td>
+      <td>
+        <button class="secondary sm" onclick="addToCart(products[${p.originalIndex}])">+ Bill</button>
+        <button class="red sm" onclick="deleteProduct(${p.originalIndex})">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateQuickSelect() {
+  const sel = $('quickSelect');
+  sel.innerHTML = '<option value="">-- Select a saved product --</option>';
+  products.forEach((p, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `${p.name} — ${cash(p.price)}${p.barcode ? ' [' + p.barcode + ']' : ''}`;
+    sel.appendChild(opt);
+  });
+}
+
+function deleteProduct(index) {
+  products.splice(index, 1);
+  saveProductsLocal();
+}
+
+function clearAllProducts() {
+  if (products.length === 0) return;
+  if (!confirm('Delete ALL saved products from this browser?')) return;
+  products = [];
+  saveProductsLocal();
+}
+
+// --- 10. CSV EXPORTS & JSON DEVICE BACKUP / RESTORE ---
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function downloadProductsCSV() {
+  if (products.length === 0) {
+    alert('No saved products to export.');
+    return;
+  }
+  const rows = [
+    ['Product Name', 'Barcode', 'Price (INR)'],
+    ...products.map(p => [p.name, p.barcode || '', p.price])
+  ];
+  const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+  triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `shop-products-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function downloadSalesCSV() {
+  if (sales.length === 0) {
+    alert('No completed sales to export.');
+    return;
+  }
+  const rows = [
+    ['Date & Time', 'Customer', 'Items Sold', 'Subtotal (INR)', 'Discount (INR)', 'Final Paid (INR)'],
+    ...sales.map(s => [s.datetime, s.customer, s.itemsSummary, s.subtotal, s.discount, s.total])
+  ];
+  const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+  triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `shop-sales-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function exportFullBackup() {
+  const backupData = {
+    version: '2.0',
+    exportedAt: new Date().toISOString(),
+    shopName: localStorage.getItem('sm_shop') || '',
+    upiId: localStorage.getItem('sm_upi') || '',
+    products,
+    sales
+  };
+  const json = JSON.stringify(backupData, null, 2);
+  triggerDownload(new Blob([json], { type: 'application/json' }), `my-shop-backup-${new Date().toISOString().slice(0,10)}.json`);
+}
+
+function importFullBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.products)) {
+        throw new Error('Invalid backup file format.');
+      }
+      if (!confirm(`Restore ${data.products.length} products and ${(data.sales || []).length} sales records? This will replace current browser data.`)) {
+        return;
+      }
+      products = data.products;
+      sales = Array.isArray(data.sales) ? data.sales : [];
+      if (data.shopName !== undefined) {
+        localStorage.setItem('sm_shop', data.shopName);
+        $('shopName').value = data.shopName;
+        $('heading').textContent = data.shopName || 'My Shop Manager 2.0';
+      }
+      if (data.upiId !== undefined) {
+        localStorage.setItem('sm_upi', data.upiId);
+        $('upiId').value = data.upiId;
+      }
+      saveProductsLocal();
+      saveSalesLocal();
+      alert('Backup restored successfully!');
+    } catch (err) {
+      alert('Failed to restore backup: ' + err.message);
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+// --- SETTINGS & INITIALIZATION ---
+function saveSettings() {
+  const n = $('shopName').value.trim();
+  const u = $('upiId').value.trim();
+  if (u && !u.includes('@')) {
+    alert('Please enter a valid UPI ID containing "@" (e.g., shop@upi).');
+    return;
+  }
+  localStorage.setItem('sm_shop', n);
+  localStorage.setItem('sm_upi', u);
+  $('heading').textContent = n || 'My Shop Manager 2.0';
+  alert('Shop name & UPI ID saved on this device.');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+$('barcode').addEventListener('keydown', e => {
+  if (e.key === 'Enter') lookupBarcode();
+});
+
+// Boot
+$('shopName').value = localStorage.getItem('sm_shop') || '';
+$('upiId').value = localStorage.getItem('sm_upi') || '';
+$('heading').textContent = $('shopName').value || 'My Shop Manager 2.0';
+renderProducts();
+updateQuickSelect();
+renderSales();
+renderCart();
+calcWeight();
+</script>
+</body>
+</html>
